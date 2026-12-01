@@ -5,11 +5,6 @@ the "OOP with Java" course at the Vietnamese-German University. The client does 
 the cryptography; the [KIWI.Server](https://github.com/CallMeQan/KIWI.Server) only relays
 and stores ciphertext and public keys. This is a learning project, not a production app.
 
-> **Status: alpha.** Screens, the crypto layer with the keystore, the server client
-> (REST and realtime), authentication, direct and group messaging logic, file sharing and
-> the encrypted-at-rest local SQLite database are implemented and tested. The screens are not
-> yet fully wired to the real services.
-
 ## Requirements
 
 - JDK 25
@@ -27,14 +22,6 @@ On Windows use `gradlew.bat`. On Linux or macOS, if you get "permission denied",
 `sh ./gradlew ...` or `chmod +x gradlew` once.
 
 ## Project layout
-
-The client follows MVC:
-
-| Part | Folder | Job |
-|---|---|---|
-| **Model** | `java/com/vgu/client/model/` | data, logic, encryption, network, database |
-| **View** | `resources/com/vgu/client/ui/views/` (FXML) and `ui/assets/` | what the user sees |
-| **Controller** | `java/com/vgu/client/ui/` | reacts to clicks, asks the model, updates the view |
 
 ```
 src/main/java/com/vgu/client/
