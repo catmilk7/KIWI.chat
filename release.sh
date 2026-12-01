@@ -26,8 +26,13 @@ jpackage --type app-image --name kiwi --app-version 1.0 \
     --dest dist
 
 # The installer is made from the folder above, so both contain exactly the same app.
+# --icon does not reach the installer when it is built from a folder (it would get the Java mascot),
+# so the menu icon is handed over as a resource with the app's name.
+mkdir -p build/package/resources
+cp packaging/icon.png build/package/resources/kiwi.png
 jpackage --type deb --app-image dist/kiwi --name kiwi --app-version 1.0 \
     --linux-package-name kiwi-chat --linux-shortcut --linux-menu-group Network \
+    --resource-dir build/package/resources \
     --description 'KIWI end-to-end encrypted chat' \
     --dest dist
 
