@@ -1,10 +1,10 @@
 package com.vgu.client.ui.settings;
 
-import com.vgu.client.service.Session;
-import com.vgu.client.storage.AccountDao;
-import com.vgu.client.network.ApiException;
-import com.vgu.client.service.AvatarImage;
-import com.vgu.client.service.FileService;
+import com.vgu.client.model.service.Session;
+import com.vgu.client.model.storage.AccountDao;
+import com.vgu.client.model.network.ApiException;
+import com.vgu.client.model.service.AvatarImage;
+import com.vgu.client.model.service.FileService;
 import javafx.concurrent.Task;
 import javafx.fxml.FXML;
 import javafx.scene.image.Image;

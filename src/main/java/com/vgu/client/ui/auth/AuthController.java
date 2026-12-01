@@ -1,8 +1,8 @@
 package com.vgu.client.ui.auth;
 
-import com.vgu.client.service.AuthException;
-import com.vgu.client.service.AuthService;
-import com.vgu.client.service.Session;
+import com.vgu.client.model.service.AuthException;
+import com.vgu.client.model.service.AuthService;
+import com.vgu.client.model.service.Session;
 import com.vgu.client.ui.QuoteRotator;
 import com.vgu.client.ui.SceneNavigator;
 import javafx.concurrent.Task;

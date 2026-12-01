@@ -36,11 +36,12 @@ src/main/java/com/vgu/client/
     chat/                      main chat screen
     settings/                  user and group settings, confirm/error dialogs
     SceneNavigator, QuoteRotator
-  service/                     AuthService, Session, MessagingService, GroupService, FileService, MessageCrypto
-  model/                       Message, MessageContent, ConversationItem and their subclasses
-  crypto/                      encryption, signatures, identity keys
-  network/                     REST client (ServerApi), realtime client, DTOs
-  storage/                     PKCS#12 keystore; SQLite local database and DAOs
+  model/                       the "M" of MVC: everything that is not a screen
+    data/                      Message, MessageContent, ConversationItem and their subclasses
+    service/                   AuthService, Session, MessagingService, GroupService, FileService, MessageCrypto
+    crypto/                    encryption, signatures, identity keys
+    network/                   REST client (ServerApi), realtime client, DTOs
+    storage/                   PKCS#12 keystore; SQLite local database and DAOs
   enums/                       ConversationType, MessageType, DeliveryStatus
 src/main/resources/com/vgu/client/
   db/schema.sql                local database schema
@@ -60,7 +61,7 @@ Every user has two RSA-3072 key pairs. The private halves never leave the user's
 | Signing (identity) | RSA-PSS (SHA-256, 32-byte salt) |
 | Key storage on disk | PKCS#12 file protected by the user's password |
 
-Main classes (`com.vgu.client`):
+Main classes (`com.vgu.client.model`):
 
 - `crypto.CryptoService` / `AESCryptoService`: generate keys, encrypt and decrypt, wrap and unwrap AES keys.
 - `crypto.SignatureService` / `RsaPssSignatureService`: sign and verify.

@@ -1,11 +1,11 @@
 package com.vgu.client.ui.settings;
 
-import com.vgu.client.storage.ConversationDao;
-import com.vgu.client.service.Session;
-import com.vgu.client.storage.ContactDao;
-import com.vgu.client.model.ConversationItem;
-import com.vgu.client.service.GroupService;
-import com.vgu.client.network.ApiException;
+import com.vgu.client.model.storage.ConversationDao;
+import com.vgu.client.model.service.Session;
+import com.vgu.client.model.storage.ContactDao;
+import com.vgu.client.model.data.ConversationItem;
+import com.vgu.client.model.service.GroupService;
+import com.vgu.client.model.network.ApiException;
 import javafx.animation.KeyFrame;
 import javafx.animation.Timeline;
 import javafx.concurrent.Task;
