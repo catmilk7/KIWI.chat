@@ -28,10 +28,18 @@ On Windows use `gradlew.bat`. On Linux or macOS, if you get "permission denied",
 
 ## Project layout
 
+The client follows MVC:
+
+| Part | Folder | Job |
+|---|---|---|
+| **Model** | `java/com/vgu/client/model/` | data, logic, encryption, network, database |
+| **View** | `resources/com/vgu/client/ui/views/` (FXML) and `ui/assets/` | what the user sees |
+| **Controller** | `java/com/vgu/client/ui/` | reacts to clicks, asks the model, updates the view |
+
 ```
 src/main/java/com/vgu/client/
   Main.java                    JavaFX entry point (loads fonts, theme, login screen)
-  ui/
+  ui/                          the "C" of MVC: the screen controllers
     auth/                      login and register screen
     chat/                      main chat screen
     settings/                  user and group settings, confirm/error dialogs
@@ -45,8 +53,8 @@ src/main/java/com/vgu/client/
   enums/                       ConversationType, MessageType, DeliveryStatus
 src/main/resources/com/vgu/client/
   db/schema.sql                local database schema
-  ui/views/                    FXML screens (auth, chat, settings)
-  ui/assets/                   CSS, fonts, icons, images
+  ui/views/                    the "V" of MVC: FXML screens (auth, chat, settings)
+  ui/assets/                   part of the view: CSS, fonts, icons, images
 src/test/java/                 JUnit 5 tests (includes a fake KIWI server)
 ```
 
