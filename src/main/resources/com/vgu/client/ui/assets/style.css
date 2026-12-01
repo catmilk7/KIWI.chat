@@ -24,3 +24,20 @@
 .password-field {
     -fx-font-size: 16px;
 }
+
+/* The message list looks like a plain page: no borders, stripes or highlighted rows. */
+.message-list,
+.message-list:focused {
+    -fx-background-color: transparent;
+    -fx-background-insets: 0;
+    -fx-border-width: 0;
+    -fx-padding: 0;
+}
+.message-list > .virtual-flow > .clipped-container > .sheet > .list-cell,
+.message-list:focused > .virtual-flow > .clipped-container > .sheet > .list-cell:filled:selected,
+.message-list > .virtual-flow > .clipped-container > .sheet > .list-cell:filled:selected,
+.message-list > .virtual-flow > .clipped-container > .sheet > .list-cell:filled:hover {
+    -fx-background-color: transparent;
+    -fx-border-width: 0;
+    -fx-padding: 10 20 10 20;
+}

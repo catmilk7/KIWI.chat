@@ -36,9 +36,9 @@ import javafx.scene.layout.AnchorPane;
 import javafx.animation.FadeTransition;
 import javafx.util.Duration;
 import javafx.scene.control.*;
+import javafx.scene.control.skin.VirtualFlow;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
-import javafx.scene.CacheHint;
 import javafx.scene.input.KeyCode;
 import javafx.scene.input.MouseButton;
 import javafx.scene.layout.*;
@@ -74,8 +74,8 @@ public class Chat {
     @FXML private Label activeChatStatusText;
 
     // Messages and input
-    @FXML private ScrollPane messagesScrollPane;
-    @FXML private VBox messagesContainer;
+    @FXML private ListView<Message> messagesList;
+    @FXML private Button olderMessagesBtn;
     @FXML private TextArea messageInput;
     @FXML private Button attachmentsBtn;
 
@@ -107,11 +107,21 @@ public class Chat {
     private Dto.UserSummary searchHit;
     private String searchMiss;
     private final DateTimeFormatter timeFormatter = DateTimeFormatter.ofPattern("hh:mm a");
+    private final PictureCache pictures = new PictureCache();
+
+    /** How many messages are shown at first, and how many more each "Load older messages" adds. */
+    private static final int PAGE_SIZE = 50;
+    private int shownLimit = PAGE_SIZE;
+    private long newestShownId; // when a newer message appears, the list scrolls down to it
+    private static final double SCROLLBAR_WIDTH = 16.0;
 
     @FXML
     public void initialize() {
         hideAllFloatingMenus();
 
+        if (messagesList != null) {
+            messagesList.setCellFactory(list -> new MessageCell());
+        }
         showOwnAvatar();
         if (currentUserNameLabel != null) {
             currentUserNameLabel.setText(session.handle());
@@ -147,8 +157,8 @@ public class Chat {
             });
         }
 
-        if (messagesContainer != null) {
-            messagesContainer.setOnMouseClicked(e -> hideAllFloatingMenus());
+        if (messagesList != null) {
+            messagesList.setOnMouseClicked(e -> hideAllFloatingMenus());
         }
     }
 
@@ -156,7 +166,7 @@ public class Chat {
     private void showOwnAvatar() {
         AccountDao.Avatar own = session.account().avatar();
         if (ownAvatar != null && own != null && own.getImage() != null) {
-            Image image = new Image(new java.io.ByteArrayInputStream(own.getImage()));
+            Image image = pictures.bytes(own.getImage());
             if (!image.isError()) ownAvatar.setImage(image);
         }
     }
@@ -195,11 +205,13 @@ public class Chat {
         setChatPanelShown(false);
         if (activeChatUser != null) activeChatUser.setText("");
         if (activeChatStatusText != null) activeChatStatusText.setText("");
-        if (messagesContainer != null) {
+        if (messagesList != null) {
             Label hint = new Label("Select a conversation, or create or join a group, to start chatting.");
             hint.setWrapText(true);
             hint.setStyle("-fx-text-fill: #64748b; -fx-font-size: 14px; -fx-background-color: -color-bg-default; -fx-background-radius: 8; -fx-padding: 12 16;");
-            messagesContainer.getChildren().setAll(hint);
+            messagesList.getItems().clear();
+            messagesList.setPlaceholder(hint); // shown by the list while it has no messages
+            showOlderButton(false);
         }
     }
 
@@ -382,10 +394,9 @@ public class Chat {
             groupSettingsBtn.setManaged(conv.hasSettings());
         }
         if (activeChatAvatar != null) {
-            Image picture = conv.getAvatarImage() == null ? null : new Image(new java.io.ByteArrayInputStream(conv.getAvatarImage()));
-            java.io.InputStream stream = getClass().getResourceAsStream(conv.avatarResource());
+            Image picture = conv.getAvatarImage() == null ? null : pictures.bytes(conv.getAvatarImage());
             if (picture != null && !picture.isError()) activeChatAvatar.setImage(picture);
-            else if (stream != null) activeChatAvatar.setImage(new Image(stream));
+            else activeChatAvatar.setImage(pictures.resource(conv.avatarResource()));
         }
 
         if (activeChatStatusText != null && activeChatStatus != null) {
@@ -395,26 +406,99 @@ public class Chat {
         }
 
         renderContactList(session.conversations().list(searchField != null ? searchField.getText() : ""));
+        shownLimit = PAGE_SIZE;
+        newestShownId = 0;
+        if (messagesList != null) messagesList.setPlaceholder(new Label()); // a new chat is simply empty
         renderMessages(conv);
     }
 
+    /** Shows the newest messages of the conversation. The list only builds the rows that are on screen. */
     private void renderMessages(ConversationItem conv) {
-        if (messagesContainer == null) return;
-        messagesContainer.getChildren().clear();
+        if (messagesList == null) return;
+        // One more than we show tells us whether there is anything older.
+        List<Message> newest = session.messages().latest(conv.id(), shownLimit + 1);
+        boolean hasOlder = newest.size() > shownLimit;
+        if (hasOlder) newest = newest.subList(1, newest.size());
 
-        LocalDate lastDay = null;
-        for (Message msg : session.messages().list(conv.id())) {
-            LocalDate day = msg.getCreatedAt().atZone(ZoneId.systemDefault()).toLocalDate();
-            if (!day.equals(lastDay)) {
-                messagesContainer.getChildren().add(buildDateSeparator(formatDay(day)));
-                lastDay = day;
-            }
-            messagesContainer.getChildren().add(buildMessageBubble(msg, msg.getSenderId() == session.userId()));
+        messagesList.getItems().setAll(newest);
+        showOlderButton(hasOlder);
+
+        long newestId = 0;
+        for (Message msg : newest) {
+            newestId = Math.max(newestId, msg.getLocalId());
+        }
+        // Scroll down only for something new, so a background refresh does not pull the reader away.
+        if (newestId > newestShownId) {
+            Platform.runLater(this::scrollToNewest);
+        }
+        newestShownId = newestId;
+    }
+
+    private void scrollToNewest() {
+        rootPane.layout(); // the list may just have changed size (the "older" button appeared above it)
+        messagesList.scrollTo(messagesList.getItems().size() - 1);
+        messagesList.layout(); // builds the last rows, so their real height is known
+        // scrollTo alone can leave the last message half hidden when rows have different heights.
+        if (messagesList.lookup(".virtual-flow") instanceof VirtualFlow<?> flow) {
+            flow.setPosition(1.0);
+        }
+    }
+
+    private void showOlderButton(boolean shown) {
+        if (olderMessagesBtn != null) {
+            olderMessagesBtn.setVisible(shown);
+            olderMessagesBtn.setManaged(shown);
+        }
+    }
+
+    @FXML
+    private void handleShowOlder() {
+        if (activeConversation == null) return;
+        int before = messagesList.getItems().size();
+        shownLimit += PAGE_SIZE;
+        renderMessages(activeConversation);
+        // Keep the message that was at the top in view; the older ones are above it.
+        messagesList.scrollTo(messagesList.getItems().size() - before);
+    }
+
+    /** One row of the message list: the bubble, with a date line above it when a new day starts. */
+    private class MessageCell extends ListCell<Message> {
+
+        MessageCell() {
+            setPrefWidth(0); // take the list's width, so long messages wrap instead of scrolling sideways
         }
 
-        Platform.runLater(() -> {
-            if (messagesScrollPane != null) messagesScrollPane.setVvalue(1.0);
-        });
+        @Override
+        protected void updateItem(Message msg, boolean empty) {
+            super.updateItem(msg, empty);
+            if (empty || msg == null) {
+                setGraphic(null);
+                return;
+            }
+            VBox row = new VBox(20.0);
+            LocalDate day = dayOf(msg);
+            if (getIndex() == 0 || !day.equals(dayOf(getListView().getItems().get(getIndex() - 1)))) {
+                row.getChildren().add(buildDateSeparator(formatDay(day)));
+            }
+            row.getChildren().add(buildMessageBubble(msg, msg.getSenderId() == session.userId()));
+            setGraphic(row);
+        }
+
+        /**
+         * The height of a row depends on its width, because a long message wraps onto several lines. A list
+         * cell does not take that into account by itself and would cut the message off with "...".
+         */
+        @Override
+        protected double computePrefHeight(double width) {
+            Node row = getGraphic();
+            if (row == null) return super.computePrefHeight(width);
+            double available = getListView().getWidth() - snappedLeftInset() - snappedRightInset() - SCROLLBAR_WIDTH;
+            return snappedTopInset() + row.prefHeight(available) + snappedBottomInset();
+        }
+    }
+
+    private static LocalDate dayOf(Message msg) {
+        return msg.getCreatedAt().atZone(ZoneId.systemDefault()).toLocalDate();
     }
 
     private static String formatDay(LocalDate day) {
@@ -441,8 +525,6 @@ public class Chat {
 
         ImageView avatar = createCircularAvatar(pictureOf(isMe ? session.userId() : msg.getSenderId()), avatarPath, 40.0);
         avatar.setSmooth(true);
-        avatar.setCache(true);
-        avatar.setCacheHint(CacheHint.QUALITY);
         avatar.setStyle("-fx-cursor: hand;");
         avatar.setOnMouseClicked(e -> {
             if (e.getButton() == MouseButton.PRIMARY) {
@@ -529,11 +611,10 @@ public class Chat {
         profileUserId = userId;
         if (profileAvatar != null) {
             byte[] picture = pictureOf(userId == 0 ? session.userId() : userId);
-            Image image = picture == null ? null : new Image(new java.io.ByteArrayInputStream(picture));
-            java.io.InputStream fallback = getClass().getResourceAsStream(userId == 0
-                    ? "/com/vgu/client/ui/assets/default/anon_user.png" : "/com/vgu/client/ui/assets/default/anon_sender.png");
+            Image image = picture == null ? null : pictures.bytes(picture);
             if (image != null && !image.isError()) profileAvatar.setImage(image);
-            else if (fallback != null) profileAvatar.setImage(new Image(fallback));
+            else profileAvatar.setImage(pictures.resource(userId == 0
+                    ? "/com/vgu/client/ui/assets/default/anon_user.png" : "/com/vgu/client/ui/assets/default/anon_sender.png"));
         }
         profileUsername = handle.startsWith("@") ? handle.substring(1) : handle;
         // Nobody writes to themselves, so our own profile has no "Message" button.
@@ -937,7 +1018,7 @@ public class Chat {
     private ImageView createCircularAvatar(byte[] picture, String defaultResource, double size) {
         ImageView imageView = createCircularAvatar(defaultResource, size);
         if (picture != null) {
-            Image image = new Image(new java.io.ByteArrayInputStream(picture));
+            Image image = pictures.bytes(picture);
             if (!image.isError()) {
                 imageView.setImage(image);
             }
@@ -960,10 +1041,7 @@ public class Chat {
         imageView.setFitWidth(size);
         imageView.setPickOnBounds(true);
         imageView.setPreserveRatio(true);
-        try {
-            java.io.InputStream stream = getClass().getResourceAsStream(resourcePath);
-            if (stream != null) imageView.setImage(new Image(stream));
-        } catch (Exception ignored) {}
+        imageView.setImage(pictures.resource(resourcePath));
         Circle clip = new Circle(size / 2.0, size / 2.0, size / 2.0);
         imageView.setClip(clip);
         return imageView;

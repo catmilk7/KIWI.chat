@@ -269,6 +269,18 @@ class ChatDatabaseTest {
     }
 
     @Test
+    void latestGivesOnlyTheNewestMessagesOldestFirst() {
+        for (int i = 1; i <= 5; i++) {
+            messages.saveIncoming(i, "msg-" + i, CONV, BOB, MessageType.TEXT, "m" + i, Instant.now());
+        }
+        messages.insertOutgoing(CONV, "unsent");
+
+        assertEquals(List.of("m4", "m5", "unsent"),
+                messages.latest(CONV, 3).stream().map(m -> m.getContent()).toList());
+        assertEquals(6, messages.latest(CONV, 50).size());
+    }
+
+    @Test
     void contactAvatarsAreKeptReplacedAndOnlyForTheCurrentFile() {
         assertTrue(contacts.saveAvatarRef(BOB, 7, "a2V5"));
         assertEquals(1, contacts.missingAvatars().size()); // known location, not downloaded

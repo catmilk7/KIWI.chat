@@ -18,6 +18,8 @@ javafx {
 
 application {
     mainClass.set("com.vgu.client.Main")
+    // A chat app needs little memory; without a limit Java may take a quarter of the computer's.
+    applicationDefaultJvmArgs = listOf("-Xmx512m")
 }
 
 dependencies {
@@ -74,6 +76,7 @@ val jpackageImage = tasks.register<Exec>("jpackageImage") {
             "--icon", icon.asFile.absolutePath,
             // jdk.crypto.ec is needed for HTTPS and is not detected automatically
             "--add-modules", "java.desktop,java.logging,java.naming,java.net.http,java.scripting,java.sql,java.xml,jdk.crypto.ec,jdk.unsupported",
+            "--java-options", "-Xmx512m",
             "--dest", image.get().asFile.parentFile.absolutePath
         )
     })

@@ -22,6 +22,7 @@ jpackage --type app-image --name kiwi --app-version 1.0 \
     --java-options '--module-path' --java-options '$APPDIR/javafx' \
     --java-options '--add-modules=javafx.controls,javafx.fxml' \
     --java-options '--enable-native-access=ALL-UNNAMED,javafx.graphics' \
+    --java-options '-Xmx512m' \
     --dest dist
 
 # The installer is made from the folder above, so both contain exactly the same app.

@@ -9,6 +9,7 @@ import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.time.Instant;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import java.util.UUID;
 
@@ -22,6 +23,10 @@ public final class MessageDao extends BaseDao {
 
     /** Sent and received messages by server id; unsent ones (no server id yet) last, by when they were written. */
     static final String ARRIVAL_ORDER = "(m.server_msg_id IS NULL), m.server_msg_id, m.local_id";
+
+    /** {@link #ARRIVAL_ORDER} backwards. */
+    private static final String NEWEST_FIRST =
+            "(m.server_msg_id IS NULL) DESC, m.server_msg_id DESC, m.local_id DESC";
 
     private final long me;
 
@@ -42,6 +47,20 @@ public final class MessageDao extends BaseDao {
                     SELECT + "WHERE m.conversation_id = ? ORDER BY " + ARRIVAL_ORDER)) {
                 ps.setLong(1, conversationId);
                 return readAll(ps);
+            }
+        });
+    }
+
+    /** The newest {@code limit} messages of a conversation, in the same order as {@link #list(long)}. */
+    public List<Message> latest(long conversationId, int limit) {
+        return db.read(c -> {
+            try (PreparedStatement ps = c.prepareStatement(
+                    SELECT + "WHERE m.conversation_id = ? ORDER BY " + NEWEST_FIRST + " LIMIT ?")) {
+                ps.setLong(1, conversationId);
+                ps.setInt(2, limit);
+                List<Message> messages = readAll(ps);
+                Collections.reverse(messages);
+                return messages;
             }
         });
     }
