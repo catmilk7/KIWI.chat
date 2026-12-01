@@ -12,7 +12,7 @@ repositories {
 }
 
 javafx {
-    version = "21"
+    version = "25.0.5"
     modules = listOf("javafx.controls", "javafx.graphics", "javafx.fxml")
 }
 

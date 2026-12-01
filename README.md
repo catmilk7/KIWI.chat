@@ -8,7 +8,7 @@ and stores ciphertext and public keys. This is a learning project, not a product
 ## Requirements
 
 - JDK 25
-- Nothing else: Gradle is downloaded by the wrapper (`gradlew`), and JavaFX 21 comes in as a Gradle dependency.
+- Nothing else: Gradle is downloaded by the wrapper (`gradlew`), and JavaFX 25 comes in as a Gradle dependency.
 
 ## Build, test, run
 
