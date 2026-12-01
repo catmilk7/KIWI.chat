@@ -18,7 +18,7 @@ mv build/package/input/javafx-*.jar build/package/input/javafx/
 jpackage --type app-image --name kiwi --app-version 1.0 \
     --input build/package/input \
     --main-jar KIWI.chat-ALPHA.jar --main-class com.vgu.client.Main \
-    --icon src/main/resources/com/vgu/client/ui/assets/icon/icon.png \
+    --icon packaging/icon.png \
     --java-options '--module-path' --java-options '$APPDIR/javafx' \
     --java-options '--add-modules=javafx.controls,javafx.fxml' \
     --java-options '--enable-native-access=ALL-UNNAMED,javafx.graphics' \

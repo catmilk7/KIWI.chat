@@ -55,7 +55,7 @@ val jpackageImage = tasks.register<Exec>("jpackageImage") {
     val jpackage = File(System.getProperty("java.home"), if (windows) "bin/jpackage.exe" else "bin/jpackage")
     val libs = layout.buildDirectory.dir("install/${project.name}/lib")
     val icon = layout.projectDirectory.file(
-        if (windows) "packaging/icon.ico" else "src/main/resources/com/vgu/client/ui/assets/icon/icon.png"
+        if (windows) "packaging/icon.ico" else "packaging/icon.png"
     )
     val image = imageRoot.map { it.dir(appName) }
     val mainJar = tasks.jar.flatMap { it.archiveFileName }
