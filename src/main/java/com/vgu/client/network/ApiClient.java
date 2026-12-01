@@ -23,7 +23,7 @@ import java.time.format.DateTimeParseException;
  */
 public final class ApiClient {
 
-    public static final String DEFAULT_URL = "https://kiwi.lienminh.cc";
+    public static final String DEFAULT_URL = "https://kiwi.vgushare.org";
 
     private static final Duration TIMEOUT = Duration.ofSeconds(20);
 

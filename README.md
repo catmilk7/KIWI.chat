@@ -26,11 +26,28 @@ and stores ciphertext and public keys. This is a learning project, not a product
 On Windows use `gradlew.bat`. On Linux or macOS, if you get "permission denied", run
 `sh ./gradlew ...` or `chmod +x gradlew` once.
 
+## Package
+
+```bash
+./gradlew packageApp    # Windows: .\gradlew.bat packageApp
+```
+
+Builds a self-contained app (no Java needed on the target machine) for the system you run it on:
+
+| Build on | Output in `build/dist/` | Start with |
+|---|---|---|
+| Windows | `.zip` | `KIWI.chat\KIWI.chat.exe` |
+| Linux | `.tar.gz` | `KIWI.chat/bin/KIWI.chat` |
+
+There is no cross-building: to get the Linux package, run the command on Linux (or WSL).
+Linux needs a full JDK (not a headless one) and `binutils` (for `objcopy`).
+
 ## Project layout
 
 ```
 src/main/java/com/vgu/client/
   Main.java                    JavaFX entry point (loads fonts, theme, login screen)
+  Launcher.java                entry point of the packaged app (calls Main)
   ui/
     auth/                      login and register screen
     chat/                      main chat screen
