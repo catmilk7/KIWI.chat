@@ -5,109 +5,107 @@ the "OOP with Java" course at the Vietnamese-German University. The client does 
 the cryptography; the [KIWI.Server](https://github.com/CallMeQan/KIWI.Server) only relays
 and stores ciphertext and public keys. This is a learning project, not a production app.
 
-## Requirements
+**Features:** direct and group chat, file sharing, profile pictures, finding people by
+username, group invite codes, and several accounts on one computer.
 
-- JDK 25
-- Nothing else: Gradle is downloaded by the wrapper (`gradlew`), and JavaFX 25 comes in as a Gradle dependency.
+**Built with:** Java 25, JavaFX, SQLite (SQLCipher) through JDBC, Gradle.
 
-## Build, test, run
-
-```bash
-./gradlew build     # compile + run tests
-./gradlew test      # tests only
-./gradlew run       # start the app
-```
-
-On Windows use `gradlew.bat`. On Linux or macOS, if you get "permission denied", run
-`sh ./gradlew ...` or `chmod +x gradlew` once.
-
-## Package
+## 1. Download the source code
 
 ```bash
-./gradlew packageApp    # Windows: .\gradlew.bat packageApp
+git clone https://github.com/catmilk7/KIWI.chat.git
+cd KIWI.chat
 ```
 
-Builds a self-contained app (no Java needed on the target machine) for the system you run it on:
+Without Git: on GitHub choose **Code → Download ZIP**, unzip it and open a terminal in that folder.
 
-| Build on | Output in `build/dist/` | Start with |
+## 2. Install what you need
+
+- **JDK 25.** On Ubuntu: `sudo apt install openjdk-25-jdk`
+- **Internet** for the first build. Gradle and the libraries (including JavaFX) are downloaded
+  automatically.
+
+## 3. Build and run from source
+
+| Task | Linux / macOS | Windows |
 |---|---|---|
-| Windows | `.zip` | `KIWI.chat\KIWI.chat.exe` |
-| Linux | `.tar.gz` | `KIWI.chat/bin/KIWI.chat` |
+| Start the app | `./gradlew run` | `.\gradlew.bat run` |
+| Build and test | `./gradlew build` | `.\gradlew.bat build` |
 
-There is no cross-building: to get the Linux package, run the command on Linux (or WSL).
-Linux needs a full JDK (not a headless one) and `binutils` (for `objcopy`).
+If Linux or macOS says "permission denied", run `chmod +x gradlew release.sh` once.
 
-## Project layout
+## 4. Package the app
 
-```
-src/main/java/com/vgu/client/
-  Main.java                    JavaFX entry point (loads fonts, theme, login screen)
-  Launcher.java                entry point of the packaged app (calls Main)
-  ui/                          the "C" of MVC: the screen controllers
-    auth/                      login and register screen
-    chat/                      main chat screen
-    settings/                  user and group settings, confirm/error dialogs
-    SceneNavigator, QuoteRotator
-  model/                       the "M" of MVC: everything that is not a screen
-    data/                      Message, MessageContent, ConversationItem and their subclasses
-    service/                   AuthService, Session, MessagingService, GroupService, FileService, MessageCrypto
-    crypto/                    encryption, signatures, identity keys
-    network/                   REST client (ServerApi), realtime client, DTOs
-    storage/                   PKCS#12 keystore; SQLite local database and DAOs
-  enums/                       ConversationType, MessageType, DeliveryStatus
-src/main/resources/com/vgu/client/
-  db/schema.sql                local database schema
-  ui/views/                    the "V" of MVC: FXML screens (auth, chat, settings)
-  ui/assets/                   part of the view: CSS, fonts, icons, images
-src/test/java/                 JUnit 5 tests (includes a fake KIWI server)
-```
+*Running from source* needs Java and the source code. A *package* is the finished app with Java
+inside, which you can give to someone who has neither. A *release* is a version you publish for
+users, normally one or more packages with a version number. Nothing here publishes anything:
+both commands below only create package files on your computer.
 
-## Cryptography
+A package must be built on the system it is for (Linux packages on Linux, Windows on Windows).
 
-Every user has two RSA-3072 key pairs. The private halves never leave the user's computer.
+| Command | Run it on | Creates | Choose it for |
+|---|---|---|---|
+| `./release.sh` | Ubuntu / Debian | `dist/kiwi-chat_1.0_amd64.deb` and `dist/kiwi-linux.tar.gz` | An installable Linux app with a menu icon |
+| `.\gradlew.bat packageApp` | Windows | a `.zip` in `build/dist/` | A Windows app |
+| `./gradlew packageApp` | Linux | a `.tar.gz` in `build/dist/` | A simple portable Linux folder |
 
-| Purpose | Algorithm |
-|---|---|
-| Message content | AES-256-GCM, fresh random 96-bit nonce per message |
-| Wrapping the AES key for a recipient | RSA-OAEP (SHA-256, MGF1-SHA-256) |
-| Signing (identity) | RSA-PSS (SHA-256, 32-byte salt) |
-| Key storage on disk | PKCS#12 file protected by the user's password |
+On Linux, first install the packaging tools: `sudo apt install openjdk-25-jdk binutils fakeroot`
 
-Main classes (`com.vgu.client.model`):
+## 5. Run a package
 
-- `crypto.CryptoService` / `AESCryptoService`: generate keys, encrypt and decrypt, wrap and unwrap AES keys.
-- `crypto.SignatureService` / `RsaPssSignatureService`: sign and verify.
-- `crypto.IdentityKeyPair`: the user's encryption and signing key pairs, saved to and loaded from the keystore.
-- `crypto.KeyCodec`: RSA key generation, and conversion of keys to and from the Base64 text the server stores.
-- `crypto.Sealed`: the result of encryption (nonce + ciphertext).
-- `storage.SecureKeyStore` / `Pkcs12KeyStore`: store, load and delete secret bytes in a `.p12` file.
+Java does not need to be installed.
 
-The rest of the app depends on the interfaces (`CryptoService`, `SignatureService`,
-`SecureKeyStore`), so an algorithm or storage method can be replaced without touching chat logic.
-
-## Tests
+**Ubuntu installer (`.deb`)**
 
 ```bash
-./gradlew test
+sudo apt install ./dist/kiwi-chat_1.0_amd64.deb   # keep the ./
 ```
 
-| Test class | Covers |
+Open **kiwi** from the app menu, or run `/opt/kiwi-chat/bin/kiwi`. To remove it:
+`sudo apt remove kiwi-chat`. A notice that the download is "performed unsandboxed" is harmless.
+
+**Portable Linux folder from `release.sh`**
+
+```bash
+tar -xzf kiwi-linux.tar.gz
+cd kiwi
+./kiwi
+```
+
+**Packages from `packageApp`:** unpack the file, then start `KIWI.chat/bin/KIWI.chat` (Linux)
+or `KIWI.chat\KIWI.chat.exe` (Windows).
+
+## Using the app
+
+1. **Register** a username (3-100 letters, digits or `_`) and a password (8-72 characters).
+2. **Log in**, then search for another user by their exact username, or create or join a group.
+
+Good to know:
+
+- Your keys and chats are stored in the `.kiwi` folder of your home directory. An account works
+  only on the computer that has these files, and a forgotten password cannot be recovered.
+- Only one KIWI window can be open on a computer.
+
+## Choosing the server
+
+The app connects to `https://kiwi.vgushare.org`. To use another server, for example your own,
+set `KIWI_SERVER` when you start it:
+
+```bash
+KIWI_SERVER=http://localhost:8081 ./gradlew run
+```
+
+```powershell
+$env:KIWI_SERVER = "http://localhost:8081"; .\gradlew.bat run
+```
+
+Accounts belong to one server. How to run a server is described in
+[KIWI.Server](https://github.com/CallMeQan/KIWI.Server).
+
+## More documentation
+
+| Document | Contents |
 |---|---|
-| `CryptoAndKeyStoreTest` | encrypt/decrypt, nonce freshness, tamper rejection, wrong-key unwrap, signatures, key text length, keystore save/load and wrong password |
-| `ChatDatabaseTest` | local database and DAOs |
-| `AuthServiceTest` | register, login, logout against a fake server |
-| `MessagingTest` | direct and group messaging (slow: generates many RSA-3072 keys) |
-| `FilesAndGroupsTest` | file sharing and group management |
-
-`FakeKiwiServer` is a small in-process server that stands in for KIWI.Server in tests.
-
-## Roadmap
-
-1. Wire the screens to the real services (login, chat list, sending and receiving)
-2. Group key rotation when members change
-3. Speed up `MessagingTest` by sharing generated keys
-4. Report and admin features, if kept in the project scope
-
-## Related
-
-- Server: [KIWI.Server](https://github.com/CallMeQan/KIWI.Server), whose `expected_flow.md` describes the full message flow the client must follow.
+| [Cryptography](docs/cryptography.md) | Keys, algorithms, how messages and files are protected, limits |
+| [Testing](docs/testing.md) | Running the tests, what they cover, manual checklist |
+| [Project layout](docs/project-layout.md) | Folders and the MVC structure |
