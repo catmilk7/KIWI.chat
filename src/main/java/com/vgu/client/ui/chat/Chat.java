@@ -389,9 +389,9 @@ public class Chat {
         }
 
         if (activeChatStatusText != null && activeChatStatus != null) {
-            activeChatStatus.setVisible(conv.isGroup());
+            activeChatStatus.setVisible(true);
             activeChatStatusText.setText(conv.statusText());
-            activeChatStatus.setFill(Color.web("#3b82f6"));
+            activeChatStatus.setFill(Color.web(conv.isGroup() ? "#3b82f6" : "#2ecc71"));
         }
 
         renderContactList(session.conversations().list(searchField != null ? searchField.getText() : ""));

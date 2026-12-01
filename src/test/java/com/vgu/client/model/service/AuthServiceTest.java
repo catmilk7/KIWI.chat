@@ -38,6 +38,14 @@ class AuthServiceTest {
     }
 
     @Test
+    void passwordLengthIsCountedInCharactersLikeTheServer() {
+        assertTrue(AuthService.isValidPassword("é".repeat(72).toCharArray()));
+        assertTrue(AuthService.isValidPassword("\uD83D\uDE00".repeat(8).toCharArray()));
+        assertFalse(AuthService.isValidPassword("\uD83D\uDE00".repeat(4).toCharArray())); // 8 Java chars, 4 characters
+        assertFalse(AuthService.isValidPassword("a".repeat(73).toCharArray()));
+    }
+
+    @Test
     void registerSendsPublicKeysAndLoginReturnsTheSameIdentity() throws Exception {
         IdentityKeyPair created = service().register("alice", "password1".toCharArray());
 

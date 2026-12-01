@@ -17,7 +17,6 @@ import com.vgu.client.model.storage.DatabaseException;
 import com.vgu.client.model.storage.KeyStoreException;
 import com.vgu.client.model.storage.Pkcs12KeyStore;
 
-import java.nio.charset.StandardCharsets;
 import java.nio.file.Path;
 import java.security.SecureRandom;
 import java.util.Arrays;
@@ -33,8 +32,8 @@ public class AuthService {
     // Same limits the server enforces (AuthValidator), plus a stricter character set.
     static final int MIN_USERNAME = 3;
     static final int MAX_USERNAME = 100;
-    static final int MIN_PASSWORD_BYTES = 8;
-    static final int MAX_PASSWORD_BYTES = 72;
+    static final int MIN_PASSWORD_LENGTH = 8;
+    static final int MAX_PASSWORD_LENGTH = 72;
 
     private static final Pattern USERNAME = Pattern.compile("[a-zA-Z0-9_]+");
     private static final String KEYSTORE_NAME = "keystore.p12";
@@ -80,8 +79,9 @@ public class AuthService {
     }
 
     public static boolean isValidPassword(char[] password) {
-        int bytes = AccountPassword.normalized(password).getBytes(StandardCharsets.UTF_8).length;
-        return bytes >= MIN_PASSWORD_BYTES && bytes <= MAX_PASSWORD_BYTES;
+        String text = AccountPassword.normalized(password);
+        int length = text.codePointCount(0, text.length()); // an emoji is one character, as on the server
+        return length >= MIN_PASSWORD_LENGTH && length <= MAX_PASSWORD_LENGTH;
     }
 
     /** Message explaining why a registration input is rejected, or null if it is fine. */
@@ -91,7 +91,7 @@ public class AuthService {
                     + " characters: letters, digits and underscore only.";
         }
         if (!isValidPassword(password)) {
-            return "Password must be " + MIN_PASSWORD_BYTES + "-" + MAX_PASSWORD_BYTES + " bytes long.";
+            return "Password must be " + MIN_PASSWORD_LENGTH + "-" + MAX_PASSWORD_LENGTH + " characters long.";
         }
         return null;
     }
