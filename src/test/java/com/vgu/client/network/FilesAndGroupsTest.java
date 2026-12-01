@@ -125,6 +125,34 @@ class FilesAndGroupsTest {
     }
 
     @Test
+    void aRevokedCodeCannotBeUsedAndIsForgottenLocally() throws Exception {
+        long id = session.groups().createGroup("Closed");
+        String code = session.groups().mintInvite(id).getCode();
+
+        session.groups().revokeInvite(id);
+
+        assertNull(session.conversations().activeInvite(id));
+        ApiException refused = assertThrows(ApiException.class, () -> session.groups().join(code));
+        assertEquals(404, refused.status());
+    }
+
+    @Test
+    void onlyTheOwnerCanRevokeTheCode() throws Exception {
+        long id = session.groups().createGroup("Owned");
+        String code = session.groups().mintInvite(id).getCode();
+
+        AuthService other = new AuthService(dir, new AESCryptoService(), new RsaPssSignatureService(),
+                new ServerApi(new ApiClient(server.url())));
+        other.register("revoke_guest", "password1".toCharArray());
+        try (Session guest = other.login("revoke_guest", "password1".toCharArray())) {
+            guest.groups().join(code);
+            ApiException refused = assertThrows(ApiException.class, () -> guest.groups().revokeInvite(id));
+            assertEquals(403, refused.status());
+        }
+        assertEquals(code, session.conversations().activeInvite(id).getCode()); // still there
+    }
+
+    @Test
     void refusedCodeLeavesNothingBehindLocally() throws Exception {
         int before = session.conversations().list("").size();
         assertThrows(ApiException.class, () -> session.groups().join("ZZZZZZZZZZZZ"));

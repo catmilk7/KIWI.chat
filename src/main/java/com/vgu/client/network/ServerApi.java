@@ -104,6 +104,11 @@ public final class ServerApi {
                 Map.of("expiresInMinutes", expiresInMinutes), Dto.Invite.class);
     }
 
+    /** Owner only: cancels the active invite code, so nobody can join with it any more. */
+    public void revokeInvite(long conversationId) throws ApiException {
+        client.json("DELETE", "/api/conversations/" + conversationId + "/invites", null, Object.class);
+    }
+
     public Dto.Conversation joinByInvite(String code) throws ApiException {
         return client.json("POST", "/api/conversations/join", Map.of("code", code), Dto.Conversation.class);
     }

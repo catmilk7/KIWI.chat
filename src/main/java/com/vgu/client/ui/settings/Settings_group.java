@@ -38,6 +38,7 @@ public class Settings_group extends Handling {
     @FXML private Label inviteCodeLabel;
     @FXML private Label countdownLabel;
     @FXML private Button regenCodeBtn;
+    @FXML private Button revokeCodeBtn;
 
     @FXML private TextField inviteCodeInputField;
 
@@ -103,6 +104,7 @@ public class Settings_group extends Handling {
         boolean owner = "OWNER".equals(session.conversations().myRole(targetGroup.id()));
         if (regenCodeBtn != null) regenCodeBtn.setDisable(!owner);
         if (!owner) {
+            setRevokeEnabled(false);
             inviteCodeLabel.setText("-");
             setCountdownText("Only the group owner can create invite codes.");
             return;
@@ -126,7 +128,25 @@ public class Settings_group extends Handling {
         });
     }
 
+    @FXML
+    private void handleRevokeCode() {
+        if (targetGroup == null) return;
+        long groupId = targetGroup.id();
+        showConfirm("Revoke invite code?",
+                "Nobody will be able to join with this code. Members already in the group stay.",
+                () -> runOnServer(() -> {
+                    Session.current().groups().revokeInvite(groupId);
+                    return groupId;
+                }, done -> showNoCode("Code revoked. Press Regenerate to create a new one.")));
+    }
+
+    /** The Revoke button only makes sense while there is a code to cancel. */
+    private void setRevokeEnabled(boolean enabled) {
+        if (revokeCodeBtn != null) revokeCodeBtn.setDisable(!enabled);
+    }
+
     private void showNoCode(String hint) {
+        setRevokeEnabled(false);
         stopCountdown();
         inviteCodeLabel.setText("-");
         setCountdownText(hint);
@@ -142,6 +162,7 @@ public class Settings_group extends Handling {
     /** Counts down to the real expiry time, so reopening this window never resets it. */
     private void startCountdown(Instant expiresAt) {
         stopCountdown();
+        setRevokeEnabled(true);
         inviteExpiresAt = expiresAt;
         tickCountdown();
         if (inviteExpiresAt == null) return; // already expired

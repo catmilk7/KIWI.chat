@@ -94,9 +94,6 @@ public class Chat {
     private String profileUsername;
 
     // Group notification
-    @FXML private Button toggleBell;
-    @FXML private FontIcon bell;
-    private boolean isToggled = false;
 
     @FXML
     private AnchorPane rootPane;
@@ -934,18 +931,6 @@ public class Chat {
                             describe(task.getException())));
                     startBackground(task, "leave-group");
                 });
-    }
-
-    @FXML
-    private void handleNotification() {
-        isToggled = !isToggled;
-        if (isToggled) {
-            toggleBell.setText("Unmute");
-            bell.setIconLiteral("fas-bell");
-        } else {
-            toggleBell.setText("Mute");
-            bell.setIconLiteral("fas-bell-slash");
-        }
     }
 
     /** A round avatar from the person's own picture when we have it, otherwise from the default image. */

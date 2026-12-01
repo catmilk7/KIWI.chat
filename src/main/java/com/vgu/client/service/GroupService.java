@@ -162,6 +162,12 @@ public final class GroupService {
         return invite;
     }
 
+    /** Owner only: cancels the active code on the server, then forgets the local copy. */
+    public void revokeInvite(long conversationId) throws ApiException {
+        api.revokeInvite(conversationId);
+        conversations.clearInvite(conversationId);
+    }
+
     /**
      * Redeems an invite code and stores the group locally. Returns the conversation id.
      * A malformed code is rejected here, and a refused code leaves nothing behind locally:

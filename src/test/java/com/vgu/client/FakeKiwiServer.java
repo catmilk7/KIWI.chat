@@ -170,6 +170,12 @@ public final class FakeKiwiServer implements AutoCloseable {
                 inviteCodes.values().removeIf(v -> v == id); // minting revokes the previous code
                 inviteCodes.put(code, id);
                 ok(ex, 201, Map.of("inviteId", 1, "conversationId", id, "code", code, "expiresAt", "2030-01-01T00:00:00Z"));
+            } else if (path.matches("/api/conversations/\\d+/invites") && method.equals("DELETE")) {
+                long id = Long.parseLong(path.split("/")[3]);
+                List<Long> members = groupMembers.get(id);
+                if (members == null || members.get(0) != callerId(auth)) { fail(ex, 403, "Owner only"); return; }
+                inviteCodes.values().removeIf(v -> v == id);
+                ok(ex, 200, Map.of("conversationId", id, "revoked", true));
             } else if (path.equals("/api/conversations/join") && method.equals("POST")) {
                 String code = gson.fromJson(text, JsonObject.class).get("code").getAsString();
                 if (!code.matches("[0-9A-HJKMNP-TV-Z]{12}")) { fail(ex, 400, "Invite code is invalid"); return; }

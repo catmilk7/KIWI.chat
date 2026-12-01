@@ -138,6 +138,13 @@
                                         <FontIcon style="-fx-icon-color: #475569;" iconLiteral="fas-sync-alt" iconSize="12" />
                                     </graphic>
                                 </Button>
+                                <Button fx:id="revokeCodeBtn" mnemonicParsing="false" onAction="#handleRevokeCode" disable="true" minWidth="-Infinity"
+                                        style="-fx-background-color: #fef2f2; -fx-border-color: #fecaca; -fx-border-radius: 6; -fx-background-radius: 6; -fx-padding: 6 12; -fx-cursor: hand; -fx-font-size: 12px; -fx-font-weight: bold; -fx-text-fill: #ef4444;"
+                                        text="Revoke">
+                                    <graphic>
+                                        <FontIcon style="-fx-icon-color: #ef4444;" iconLiteral="fas-ban" iconSize="12" />
+                                    </graphic>
+                                </Button>
                             </children>
                         </HBox>
                     </children>
