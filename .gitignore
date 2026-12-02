@@ -44,3 +44,6 @@ bin/
 ### Local data / IDE ###
 *.db
 .idea/vcs.xml
+
+# Local API override
+src/main/resources/config.properties

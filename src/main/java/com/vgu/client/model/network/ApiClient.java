@@ -6,6 +6,7 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonParseException;
 
 import java.io.IOException;
+import java.io.InputStream;
 import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
@@ -16,6 +17,7 @@ import java.time.Instant;
 import java.time.ZonedDateTime;
 import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
+import java.util.Properties;
 
 /**
  * Low-level HTTP to the KIWI server: JSON in and out, the {@code {success, message, data}}
@@ -24,6 +26,50 @@ import java.time.format.DateTimeParseException;
 public final class ApiClient {
 
     public static final String DEFAULT_URL = "https://kiwi.vgushare.org";
+    private static final String BASE_URL;
+
+    static {
+        BASE_URL = resolveBaseUrl();
+    }
+
+    public static String getBaseUrl() {
+        return BASE_URL;
+    }
+
+    private static String resolveBaseUrl() {
+        String legacyUrl = System.getProperty("kiwi.server", System.getenv("KIWI_SERVER"));
+        if (isValid(legacyUrl)) {
+            return legacyUrl.trim();
+        }
+
+        String envUrl = System.getenv("API_URL");
+        if (isValid(envUrl)) {
+            return envUrl.trim();
+        }
+
+        String sysPropUrl = System.getProperty("api.url");
+        if (isValid(sysPropUrl)) {
+            return sysPropUrl.trim();
+        }
+
+        Properties props = new Properties();
+        try (InputStream input = ApiClient.class.getClassLoader().getResourceAsStream("config.properties")) {
+            if (input != null) {
+                props.load(input);
+                String fileUrl = props.getProperty("api.url");
+                if (isValid(fileUrl)) {
+                    return fileUrl.trim();
+                }
+            }
+        } catch (Exception e) {
+            System.err.println("Warning: Cannot read config.properties, using default url.");
+        }
+        return DEFAULT_URL;
+    }
+
+    private static boolean isValid(String value) {
+        return value != null && !value.trim().isEmpty();
+    }
 
     private static final Duration TIMEOUT = Duration.ofSeconds(20);
 
@@ -33,18 +79,13 @@ public final class ApiClient {
     private volatile String token;
     private volatile long clockOffsetMillis; // server time minus this machine's time
 
-    /** A client for the server named by -Dkiwi.server, the KIWI_SERVER variable, or the default address. */
+    /** A client for the server from -Dkiwi.server / KIWI_SERVER, API_URL, -Dapi.url, config.properties, or the default. */
     public ApiClient() {
-        this(addressFromEnvironment());
+        this(BASE_URL);
     }
 
     public ApiClient(String baseUrl) {
         this.baseUrl = baseUrl.endsWith("/") ? baseUrl.substring(0, baseUrl.length() - 1) : baseUrl;
-    }
-
-    private static String addressFromEnvironment() {
-        String url = System.getProperty("kiwi.server", System.getenv("KIWI_SERVER"));
-        return url == null || url.isBlank() ? DEFAULT_URL : url;
     }
 
     /**

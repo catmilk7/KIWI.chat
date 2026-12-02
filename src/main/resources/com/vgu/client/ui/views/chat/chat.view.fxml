@@ -208,28 +208,6 @@
             </items>
         </SplitPane>
 
-        <VBox fx:id="messagesMenu" managed="false" prefWidth="125.0" spacing="2.0" style="-fx-background-color: -color-bg-default; -fx-border-color: -color-border-default; -fx-border-width: 1; -fx-border-radius: 8; -fx-background-radius: 8; -fx-padding: 4; -fx-effect: dropshadow(three-pass-box, rgba(0,0,0,0.15), 10, 0, 0, 4);" visible="false">
-            <children>
-                <Button alignment="BASELINE_LEFT" graphicTextGap="12.0" maxWidth="Infinity" style="-fx-background-color: transparent; -fx-padding: 10 15; -fx-cursor: hand; -fx-font-size: 13px;" text="Reply">
-                    <graphic>
-                        <FontIcon style="-fx-icon-color: #808080;" iconLiteral="fas-reply" />
-                    </graphic>
-                </Button>
-
-                <Button alignment="BASELINE_LEFT" graphicTextGap="12.0" maxWidth="Infinity" style="-fx-background-color: transparent; -fx-padding: 10 15; -fx-cursor: hand; -fx-font-size: 13px;" text="Forward">
-                    <graphic>
-                        <FontIcon style="-fx-icon-color: #808080;" iconLiteral="fas-share" />
-                    </graphic>
-                </Button>
-
-                <Button alignment="BASELINE_LEFT" graphicTextGap="12.0" maxWidth="Infinity" style="-fx-background-color: transparent; -fx-padding: 10 15; -fx-cursor: hand; -fx-font-size: 13px;" text="Remove">
-                    <graphic>
-                        <FontIcon style="-fx-icon-color: #808080;" iconLiteral="fas-trash" />
-                    </graphic>
-                </Button>
-            </children>
-        </VBox>
-
         <VBox fx:id="groupsMenu" managed="false" prefWidth="175.0" spacing="2.0" style="-fx-background-color: -color-bg-default; -fx-border-color: -color-border-default; -fx-border-width: 1; -fx-border-radius: 8; -fx-background-radius: 8; -fx-padding: 4; -fx-effect: dropshadow(three-pass-box, rgba(0,0,0,0.15), 10, 0, 0, 4);" visible="false">
             <children>
                 <Button fx:id="leaveMenuBtn" alignment="BASELINE_LEFT" graphicTextGap="12.0" maxWidth="Infinity" onAction="#handleLeaveGroup" style="-fx-background-color: transparent; -fx-padding: 10 15; -fx-cursor: hand; -fx-font-size: 13px;" text="Leave group">
